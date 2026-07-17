@@ -7,10 +7,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import torch
-from datasets import Dataset
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder
+from torch.utils.data import Dataset as TorchDataset
 
 from src.load_data import load_jobs
 from src.utils import ensure_parent, load_config, project_path, write_json
@@ -21,6 +21,21 @@ def _metrics(eval_pred):
     predicted = np.argmax(logits, axis=-1)
     return {"accuracy": accuracy_score(labels, predicted), "macro_f1": f1_score(labels, predicted, average="macro", zero_division=0),
             "weighted_f1": f1_score(labels, predicted, average="weighted", zero_division=0)}
+
+
+class TokenizedTextDataset(TorchDataset):
+    """Native PyTorch dataset that avoids datasets' torchvision-backed formatter."""
+    def __init__(self, texts: pd.Series, labels: pd.Series, tokenizer, max_length: int):
+        self.encodings = tokenizer(texts.tolist(), truncation=True, max_length=max_length)
+        self.labels = labels.astype(int).tolist()
+
+    def __len__(self) -> int:
+        return len(self.labels)
+
+    def __getitem__(self, index: int) -> dict:
+        item = {key: values[index] for key, values in self.encodings.items()}
+        item["labels"] = self.labels[index]
+        return item
 
 
 def train_transformer(config: dict) -> dict:
@@ -42,14 +57,8 @@ def train_transformer(config: dict) -> dict:
     except OSError:
         model_name = model_cfg["fallback_model_name"]
         tokenizer = AutoTokenizer.from_pretrained(model_name)
-    def tokenise(batch): return tokenizer(batch["text"], truncation=True, max_length=model_cfg["max_length"])
     def dataset(frame):
-        data = Dataset.from_pandas(frame[["text", "label"]], preserve_index=False).map(tokenise, batched=True)
-        # Do not call with_format("torch"): recent datasets versions can import
-        # torchvision VideoReader during formatting, which is incompatible with
-        # some Colab torch/torchvision combinations. Trainer's data collator
-        # converts token lists to PyTorch tensors safely at batch time.
-        return data.remove_columns(["text"])
+        return TokenizedTextDataset(frame["text"], frame["label"], tokenizer, int(model_cfg["max_length"]))
     train_ds, val_ds, test_ds = dataset(train), dataset(validation), dataset(test)
     id2label = {i: label for i, label in enumerate(encoder.classes_)}; label2id = {label: i for i, label in id2label.items()}
     model = AutoModelForSequenceClassification.from_pretrained(model_name, num_labels=len(encoder.classes_), id2label=id2label, label2id=label2id)
