@@ -68,7 +68,7 @@ def train_transformer(config: dict) -> dict:
         learning_rate=model_cfg["learning_rate"], weight_decay=model_cfg["weight_decay"],
         fp16=bool(model_cfg["fp16"] and torch.cuda.is_available()), save_strategy="epoch",
         load_best_model_at_end=True, metric_for_best_model=model_cfg["metric_for_best_model"], greater_is_better=True,
-        save_total_limit=1, report_to="none", logging_steps=50)
+        save_total_limit=1, overwrite_output_dir=True, report_to="none", logging_steps=50)
     argument_kwargs["eval_strategy" if "eval_strategy" in inspect.signature(TrainingArguments).parameters else "evaluation_strategy"] = "epoch"
     # Cast config values defensively: YAML parsers may interpret scientific notation
     # such as `2e-5` as a string, while PyTorch requires a float learning rate.
