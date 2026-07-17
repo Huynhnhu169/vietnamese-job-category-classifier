@@ -52,11 +52,23 @@ def train_transformer(config: dict) -> dict:
     output_dir = project_path(output_cfg["transformer_model_dir"])
     argument_kwargs = dict(output_dir=str(output_dir), num_train_epochs=model_cfg["num_train_epochs"],
         per_device_train_batch_size=model_cfg["train_batch_size"], per_device_eval_batch_size=model_cfg["eval_batch_size"],
-        learning_rate=model_cfg["learning_rate"], weight_decay=model_cfg["weight_decay"], warmup_ratio=model_cfg["warmup_ratio"],
+        learning_rate=model_cfg["learning_rate"], weight_decay=model_cfg["weight_decay"],
         fp16=bool(model_cfg["fp16"] and torch.cuda.is_available()), save_strategy="epoch",
         load_best_model_at_end=True, metric_for_best_model=model_cfg["metric_for_best_model"], greater_is_better=True,
         save_total_limit=1, report_to="none", logging_steps=50)
     argument_kwargs["eval_strategy" if "eval_strategy" in inspect.signature(TrainingArguments).parameters else "evaluation_strategy"] = "epoch"
+    # Cast config values defensively: YAML parsers may interpret scientific notation
+    # such as `2e-5` as a string, while PyTorch requires a float learning rate.
+    steps_per_epoch = max(1, (len(train_ds) + int(model_cfg["train_batch_size"]) - 1) // int(model_cfg["train_batch_size"]))
+    argument_kwargs.update({
+        "num_train_epochs": float(model_cfg["num_train_epochs"]),
+        "per_device_train_batch_size": int(model_cfg["train_batch_size"]),
+        "per_device_eval_batch_size": int(model_cfg["eval_batch_size"]),
+        "learning_rate": float(model_cfg["learning_rate"]),
+        "weight_decay": float(model_cfg["weight_decay"]),
+        # New Transformers versions deprecate warmup_ratio; calculate the equivalent once.
+        "warmup_steps": int(steps_per_epoch * float(model_cfg["num_train_epochs"]) * float(model_cfg["warmup_ratio"])),
+    })
     args = TrainingArguments(**argument_kwargs)
     trainer_kwargs = dict(model=model, args=args, train_dataset=train_ds, eval_dataset=val_ds,
         data_collator=DataCollatorWithPadding(tokenizer=tokenizer), compute_metrics=_metrics,
