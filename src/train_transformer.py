@@ -45,7 +45,11 @@ def train_transformer(config: dict) -> dict:
     def tokenise(batch): return tokenizer(batch["text"], truncation=True, max_length=model_cfg["max_length"])
     def dataset(frame):
         data = Dataset.from_pandas(frame[["text", "label"]], preserve_index=False).map(tokenise, batched=True)
-        return data.remove_columns(["text"]).with_format("torch")
+        # Do not call with_format("torch"): recent datasets versions can import
+        # torchvision VideoReader during formatting, which is incompatible with
+        # some Colab torch/torchvision combinations. Trainer's data collator
+        # converts token lists to PyTorch tensors safely at batch time.
+        return data.remove_columns(["text"])
     train_ds, val_ds, test_ds = dataset(train), dataset(validation), dataset(test)
     id2label = {i: label for i, label in enumerate(encoder.classes_)}; label2id = {label: i for i, label in id2label.items()}
     model = AutoModelForSequenceClassification.from_pretrained(model_name, num_labels=len(encoder.classes_), id2label=id2label, label2id=label2id)
