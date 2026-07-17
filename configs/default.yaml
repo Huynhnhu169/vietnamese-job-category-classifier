@@ -1,0 +1,41 @@
+data:
+  raw_path: data/raw/VietJobs/VietJobs.csv
+  sample_path: data/sample_jobs.csv
+  text_columns: [title, description, skills, requirements, experience]
+  text_weights:
+    title: 3
+    description: 1
+    skills: 2
+    requirements: 1
+    experience: 1
+  label_column: category
+  min_class_samples: 30
+  column_mapping:
+    title: job_title
+    description: description
+    category: category
+    salary: salary
+    location: location
+    skills: [technical_skills, soft_skills, languages_required]
+    experience: experience_required
+    requirements: [requirements_text, qualifications]
+database:
+  path: outputs/database/jobs.sqlite
+split:
+  test_size: 0.2
+  random_seed: 42
+  stratify: true
+model:
+  type: logistic_regression
+  vectorizer: tfidf
+  max_features: 30000
+  ngram_range: [1, 2]
+  min_df: 2
+  max_df: 0.95
+  use_char_tfidf: false
+  class_weight: balanced
+  max_iter: 1000
+outputs:
+  model_path: outputs/models/job_category_logreg.joblib
+  metrics_path: outputs/evaluation/metrics.json
+  confusion_matrix_path: outputs/evaluation/confusion_matrix.png

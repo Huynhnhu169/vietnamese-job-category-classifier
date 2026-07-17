@@ -1,0 +1,13 @@
+pandas
+numpy
+scikit-learn
+matplotlib
+seaborn
+transformers
+datasets
+evaluate
+accelerate
+torch
+pyarrow
+underthesea
+huggingface_hub

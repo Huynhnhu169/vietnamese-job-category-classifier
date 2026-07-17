@@ -1,0 +1,46 @@
+data:
+  raw_path: data/raw/VietJobs/VietJobs.csv
+  sample_path: data/sample_jobs.csv
+  use_sample_if_raw_missing: false
+  label_column: category
+  text_columns: [title, description, skills, requirements, benefits, experience]
+  column_mapping:
+    title: job_title
+    description: description
+    category: category
+    salary: salary
+    location: location
+    skills: [technical_skills, soft_skills, languages_required]
+    requirements: [requirements_text, qualifications]
+    benefits: benefits
+    experience: experience_required
+filtering:
+  remove_duplicates: true
+  min_samples_per_class: 30
+  max_samples_per_class: null
+  top_k_categories: null
+preprocessing:
+  use_word_segmentation: false
+split:
+  test_size: 0.2
+  val_size: 0.1
+  random_seed: 42
+  stratify: true
+model:
+  model_name: vinai/phobert-base
+  fallback_model_name: xlm-roberta-base
+  max_length: 256
+  num_train_epochs: 4
+  train_batch_size: 16
+  eval_batch_size: 32
+  learning_rate: 2e-5
+  weight_decay: 0.01
+  warmup_ratio: 0.1
+  fp16: true
+  early_stopping_patience: 2
+  metric_for_best_model: macro_f1
+outputs:
+  transformer_model_dir: outputs/models/phobert_job_classifier
+  metrics_path: outputs/evaluation/transformer_metrics.json
+  confusion_matrix_path: outputs/evaluation/transformer_confusion_matrix.png
+  predictions_path: outputs/evaluation/transformer_predictions.csv

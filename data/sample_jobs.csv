@@ -1,0 +1,26 @@
+job_id,title,description,category,salary,location,skills,experience
+1,Chuyên viên phân tích dữ liệu,"Phân tích dữ liệu bán hàng bằng Python, Pandas và SQL; xây dashboard báo cáo.",Data Science,15-22 triệu,Hồ Chí Minh,"Python, SQL, Pandas",1 năm
+2,Data Scientist junior,"Xây mô hình dự báo nhu cầu, làm sạch dữ liệu và trực quan hóa kết quả.",Data Science,18-28 triệu,Hà Nội,"Python, Scikit-learn, SQL",1 năm
+3,Thực tập sinh Data Analytics,"Hỗ trợ truy vấn SQL, kiểm tra dữ liệu và tạo báo cáo Power BI.",Data Science,5-7 triệu,Đà Nẵng,"SQL, Excel, Power BI",Sinh viên
+4,Lập trình viên Backend Python,"Phát triển API, cơ sở dữ liệu và dịch vụ backend bằng Python.",Software Engineering,20-35 triệu,Hồ Chí Minh,"Python, FastAPI, PostgreSQL",2 năm
+5,Frontend Developer,"Xây giao diện web responsive với JavaScript, React và CSS.",Software Engineering,18-30 triệu,Hà Nội,"React, JavaScript, CSS",2 năm
+6,Kỹ sư phần mềm Java,"Phát triển hệ thống doanh nghiệp, viết unit test và tối ưu mã nguồn.",Software Engineering,22-38 triệu,Hồ Chí Minh,"Java, Spring, Git",2 năm
+7,Machine Learning Engineer,"Huấn luyện mô hình phân loại, chuẩn bị dữ liệu và triển khai API dự đoán.",Artificial Intelligence,25-40 triệu,Hà Nội,"Python, Machine Learning, Docker",2 năm
+8,Thực tập sinh AI,"Nghiên cứu thuật toán học máy, xử lý dữ liệu và đánh giá mô hình.",Artificial Intelligence,6-8 triệu,Hồ Chí Minh,"Python, Scikit-learn, NLP",Sinh viên
+9,Kỹ sư trí tuệ nhân tạo,"Xây pipeline machine learning cho bài toán nhận diện và phân loại.",Artificial Intelligence,28-45 triệu,Đà Nẵng,"Python, ML, MLOps",3 năm
+10,Chuyên viên nghiệp vụ BA,"Thu thập yêu cầu, viết tài liệu đặc tả và phối hợp cùng đội phát triển.",Business Analyst,16-25 triệu,Hà Nội,"SQL, BPMN, Excel",1 năm
+11,Business Analyst,"Phân tích quy trình, làm việc với khách hàng và kiểm thử nghiệm thu.",Business Analyst,20-32 triệu,Hồ Chí Minh,"Requirement, SQL, Jira",2 năm
+12,Thực tập sinh Business Analyst,"Hỗ trợ khảo sát nghiệp vụ, ghi nhận yêu cầu và lập báo cáo.",Business Analyst,5-7 triệu,Đà Nẵng,"Excel, Documentation, SQL",Sinh viên
+13,Digital Marketing Executive,"Lập kế hoạch quảng cáo trực tuyến, theo dõi chiến dịch và tối ưu nội dung.",Marketing,14-22 triệu,Hồ Chí Minh,"Facebook Ads, Google Ads, Content",1 năm
+14,Content Marketing,"Viết nội dung truyền thông, quản lý kênh mạng xã hội và đo lường tương tác.",Marketing,12-20 triệu,Hà Nội,"SEO, Content, Analytics",1 năm
+15,Marketing Intern,"Hỗ trợ triển khai chiến dịch, thiết kế nội dung và nghiên cứu thị trường.",Marketing,4-6 triệu,Đà Nẵng,"Canva, Social Media, Excel",Sinh viên
+16,Nhân viên kinh doanh,"Tìm kiếm khách hàng, tư vấn sản phẩm và đạt chỉ tiêu doanh số.",Sales,12-25 triệu,Hồ Chí Minh,"Sales, CRM, Negotiation",1 năm
+17,Sales Executive,"Chăm sóc khách hàng doanh nghiệp, báo giá và theo dõi hợp đồng bán hàng.",Sales,15-30 triệu,Hà Nội,"B2B Sales, CRM, Excel",1 năm
+18,Thực tập sinh Sales,"Hỗ trợ gọi điện khách hàng, cập nhật CRM và chuẩn bị báo giá.",Sales,4-6 triệu,Đà Nẵng,"Communication, CRM, Sales",Sinh viên
+19,Chuyên viên tài chính,"Lập kế hoạch ngân sách, phân tích dòng tiền và báo cáo tài chính.",Finance,18-30 triệu,Hồ Chí Minh,"Finance, Excel, Accounting",2 năm
+20,Kế toán tổng hợp,"Theo dõi sổ sách, đối chiếu chứng từ và lập báo cáo thuế.",Finance,14-22 triệu,Hà Nội,"Accounting, Tax, Excel",2 năm
+21,Financial Analyst,"Phân tích hiệu quả đầu tư, dự báo doanh thu và lập mô hình tài chính.",Finance,20-35 triệu,Đà Nẵng,"Financial Modeling, Excel, SQL",2 năm
+22,Chuyên viên tuyển dụng,"Tìm kiếm ứng viên, phỏng vấn và quản lý quy trình tuyển dụng.",Human Resources,14-22 triệu,Hồ Chí Minh,"Recruitment, Communication, ATS",1 năm
+23,HR Generalist,"Quản lý hồ sơ nhân sự, chính sách phúc lợi và hoạt động nội bộ.",Human Resources,16-26 triệu,Hà Nội,"HRM, C&B, Excel",2 năm
+24,Thực tập sinh nhân sự,"Hỗ trợ đăng tin tuyển dụng, sàng lọc hồ sơ và tổ chức phỏng vấn.",Human Resources,4-6 triệu,Đà Nẵng,"Recruitment, Excel, HR",Sinh viên
+
