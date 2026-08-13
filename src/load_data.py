@@ -3,8 +3,10 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+
 import pandas as pd
 
+from src.data_quality import audit_and_resolve, canonical_job_text, normalize_unicode, stable_text_hash
 from src.preprocess import clean_text, clean_transformer_text
 from src.utils import load_config, project_path
 
@@ -18,11 +20,11 @@ DEFAULT_MAPPING = {
 
 def _read_file(path: Path) -> pd.DataFrame:
     if path.suffix.lower() == ".csv":
-        return pd.read_csv(path)
+        return pd.read_csv(path, encoding="utf-8")
     if path.suffix.lower() == ".json":
-        return pd.read_json(path)
+        return pd.read_json(path, encoding="utf-8")
     if path.suffix.lower() == ".jsonl":
-        return pd.read_json(path, lines=True)
+        return pd.read_json(path, lines=True, encoding="utf-8")
     raise ValueError(f"Unsupported dataset format: {path.suffix}. Use CSV, JSON, or JSONL.")
 
 
@@ -38,14 +40,7 @@ def load_jobs(config: dict, prefer_sample: bool = False, transformer_text: bool 
     data_cfg = config["data"]
     raw_path, sample_path = project_path(data_cfg["raw_path"]), project_path(data_cfg["sample_path"])
     allow_sample = data_cfg.get("use_sample_if_raw_missing", True)
-    if prefer_sample:
-        source = sample_path
-    elif raw_path.exists():
-        source = raw_path
-    elif allow_sample:
-        source = sample_path
-    else:
-        raise FileNotFoundError(f"Full dataset required but missing: {raw_path}. Set use_sample_if_raw_missing=true only for demos.")
+    source = sample_path if prefer_sample else raw_path if raw_path.exists() else sample_path if allow_sample else raw_path
     if not source.exists():
         raise FileNotFoundError(f"Dataset not found: {source}")
     raw = _read_file(source)
@@ -56,28 +51,29 @@ def load_jobs(config: dict, prefer_sample: bool = False, transformer_text: bool 
         jobs[field] = (raw[field] if field == "job_id" and field in raw.columns else
                        range(1, raw_rows + 1) if field == "job_id" else _combine(raw, mapping.get(field, field), field))
     label_column = data_cfg.get("label_column", "category")
-    jobs["category"] = _combine(raw, mapping.get(label_column, label_column), label_column).str.strip()
+    jobs["category"] = _combine(raw, mapping.get(label_column, label_column), label_column).map(normalize_unicode)
     configured_columns = [col for col in data_cfg.get("text_columns", ["title", "description"]) if col in jobs.columns]
     if not configured_columns:
         raise ValueError("No configured text columns are available after column mapping.")
+    for column in configured_columns:
+        jobs[column] = jobs[column].map(normalize_unicode)
     weights = data_cfg.get("text_weights", {}) if not transformer_text else {}
-    parts = [jobs[col].fillna("").astype(str).map(lambda value, n=max(1, int(weights.get(col, 1))): " ".join([value] * n)) for col in configured_columns]
+    jobs["canonical_text"] = jobs.apply(canonical_job_text, axis=1, text_columns=configured_columns, text_weights=weights)
+    jobs["text_hash"] = jobs["canonical_text"].map(stable_text_hash)
     cleaner = clean_transformer_text if transformer_text else clean_text
     use_segment = config.get("preprocessing", {}).get("use_word_segmentation", False)
-    jobs["text"] = pd.concat(parts, axis=1).agg(" ".join, axis=1).map(
-        lambda value: cleaner(value, use_segment) if transformer_text else cleaner(value)
-    )
+    jobs["text"] = jobs["canonical_text"].map(lambda value: cleaner(value, use_segment) if transformer_text else cleaner(value))
     jobs = jobs[jobs["category"].ne("") & jobs["text"].ne("")].copy()
     filtering = config.get("filtering", {})
-    if filtering.get("remove_duplicates", False):
-        jobs = jobs.drop_duplicates(subset=["text", "category"]).copy()
+    if filtering.get("data_quality_enabled", True):
+        jobs, quality_report = audit_and_resolve(jobs, filtering.get("report_dir", "outputs/data_quality"))
+        print("Data quality:", json.dumps(quality_report, ensure_ascii=False))
     minimum = int(filtering.get("min_samples_per_class", data_cfg.get("min_class_samples", 1)))
     counts = jobs["category"].value_counts()
     jobs = jobs[jobs["category"].isin(counts[counts >= minimum].index)].copy()
     top_k = filtering.get("top_k_categories")
     if top_k:
-        keep = jobs["category"].value_counts().head(int(top_k)).index
-        jobs = jobs[jobs["category"].isin(keep)].copy()
+        jobs = jobs[jobs["category"].isin(jobs["category"].value_counts().head(int(top_k)).index)].copy()
     maximum = filtering.get("max_samples_per_class")
     if maximum:
         jobs = jobs.groupby("category", group_keys=False).sample(n=int(maximum), random_state=config["split"]["random_seed"], replace=False)
@@ -86,7 +82,7 @@ def load_jobs(config: dict, prefer_sample: bool = False, transformer_text: bool 
     print(f"Columns found: {', '.join(raw.columns)}")
     print(f"Text columns used: {', '.join(configured_columns)}")
     print(f"Rows after cleaning: {len(jobs)}; categories: {jobs['category'].nunique()}")
-    print("Category distribution:", json.dumps(jobs["category"].value_counts().to_dict(), ensure_ascii=True))
+    print("Category distribution:", json.dumps(jobs["category"].value_counts().to_dict(), ensure_ascii=False))
     return jobs.reset_index(drop=True), using_sample, source
 
 

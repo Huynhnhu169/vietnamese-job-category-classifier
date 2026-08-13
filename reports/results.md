@@ -1,23 +1,39 @@
 # Results
 
-## Status
+## Corrected leakage-safe baseline
 
-The current run used `data/raw/VietJobs/VietJobs.csv`: 48,092 rows after cleaning and 16 categories. No Transformer metric is claimed before Colab training completes.
+Run: `python -m src.train_classical --config configs/default.yaml`
 
-## Classical baselines
+Dataset audit:
 
-`python -m src.train_classical --config configs/default.yaml` compared five models. The best macro-F1 baseline was **TF-IDF word+character + Logistic Regression**:
+- Input rows: 48,092
+- Redundant exact text-label duplicates removed: 1,139
+- Conflicting canonical hashes: 4,186
+- Rows removed by the documented conflict policy: 9,341
+- Final benchmark rows: 38,106
+- Split sizes: train 26,673; validation 3,810; test 7,623
+- Cross-split canonical-hash overlap: 0
 
-- Accuracy: 0.546
-- Macro F1: 0.524
-- Weighted F1: 0.543
+Observed model comparison:
 
-The observed comparison, classification report, and confusion matrix are in `outputs/evaluation/`.
+| Model | Accuracy | Macro F1 |
+|---|---:|---:|
+| TF-IDF + Logistic Regression | 0.6012 | 0.5623 |
+| TF-IDF + ComplementNB | 0.5994 | 0.4894 |
+| TF-IDF + SGDClassifier | 0.5859 | 0.5426 |
+| TF-IDF word/character + LinearSVC | 0.5557 | 0.5114 |
+| DummyClassifier | 0.1589 | 0.0171 |
 
-## Transformer
+The selected Logistic Regression model achieved weighted F1 0.6024 over 16 categories.
 
-Run `python -m src.train_transformer --config configs/transformer.yaml` on a Colab T4 GPU. The script exports actual test metrics, predictions, label mapping, and a confusion matrix. **Transformer training has not yet run, so there are no Transformer results to report.** It reports whether accuracy reaches 0.80 only after evaluation.
+## Legacy comparison
+
+The pre-cleanup result was accuracy 0.5459, macro F1 0.5244, and weighted F1 0.5430. It used a random split that was not protected by canonical-text groups, so it is retained only as historical context and is not the primary result.
+
+## Transformer status
+
+The PhoBERT/XLM-R fine-tuning pipeline is implemented, but Transformer training has not been completed on the corrected split. No Transformer performance claim is made.
 
 ## Limitations
 
-Job categories can overlap and may be imbalanced. Results should be compared using the same fixed split and reported with macro F1 as well as accuracy.
+Category overlap remains a source-label limitation. Classical probability calibration, abstention thresholds, field ablation, and short-title evaluation belong to Phase 2.

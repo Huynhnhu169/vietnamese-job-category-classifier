@@ -16,11 +16,18 @@ from sklearn.naive_bayes import ComplementNB
 from sklearn.pipeline import FeatureUnion
 from sklearn.svm import LinearSVC
 
+from src.data_quality import assign_group_splits, write_split_manifest
 from src.load_data import load_jobs
+from src.metadata import write_training_metadata
 from src.utils import ensure_parent, load_config, project_path, write_json
 
 
 def split_jobs(jobs: pd.DataFrame, config: dict):
+    assigned = assign_group_splits(jobs, config)
+    write_split_manifest(assigned, config['split'].get('manifest_path', 'data/processed/split_manifest.csv'))
+    train = assigned[assigned['split'].isin(['train', 'validation'])]
+    test = assigned[assigned['split'] == 'test']
+    return train['text'], test['text'], train['category'], test['category']
     return train_test_split(jobs["text"], jobs["category"], test_size=config["split"]["test_size"],
                             random_state=config["split"]["random_seed"], stratify=jobs["category"])
 
@@ -32,6 +39,7 @@ def _scores(y_true, prediction) -> dict:
 
 def train_classical(config: dict) -> dict:
     jobs, using_sample, source = load_jobs(config)
+    write_training_metadata(config, source)
     x_train, x_test, y_train, y_test = split_jobs(jobs, config)
     params = config["model"]
     vectorizer = FeatureUnion([
