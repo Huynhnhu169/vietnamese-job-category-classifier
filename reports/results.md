@@ -1,39 +1,59 @@
 # Results
 
-## Corrected leakage-safe baseline
+## Phase 2 selection protocol
 
-Run: `python -m src.train_classical --config configs/default.yaml`
+The fixed training partition was used for fitting candidates and the fixed validation partition for selecting TF-IDF configuration, model, input fields, and abstention threshold. The test partition was evaluated only after selection.
 
-Dataset audit:
+### Validation model comparison
 
-- Input rows: 48,092
-- Redundant exact text-label duplicates removed: 1,139
-- Conflicting canonical hashes: 4,186
-- Rows removed by the documented conflict policy: 9,341
-- Final benchmark rows: 38,106
-- Split sizes: train 26,673; validation 3,810; test 7,623
-- Cross-split canonical-hash overlap: 0
+Balanced word/character TF-IDF results:
 
-Observed model comparison:
+| Model | Accuracy | Macro F1 | Weighted F1 | ECE | Output |
+|---|---:|---:|---:|---:|---|
+| Logistic Regression | 0.6092 | 0.5777 | 0.6091 | 0.0546* | score |
+| SGDClassifier | 0.5892 | 0.5545 | 0.5875 | 0.0638* | score |
+| Calibrated LinearSVC | 0.5906 | 0.5396 | 0.5881 | 0.0680 | probability |
+| LinearSVC | 0.5627 | 0.5353 | 0.5589 | N/A | score |
+| ComplementNB | 0.6029 | 0.5102 | 0.5784 | 0.1560* | score |
+| DummyClassifier | 0.1588 | 0.0171 | 0.0435 | 0.8412* | score |
 
-| Model | Accuracy | Macro F1 |
-|---|---:|---:|
-| TF-IDF + Logistic Regression | 0.6012 | 0.5623 |
-| TF-IDF + ComplementNB | 0.5994 | 0.4894 |
-| TF-IDF + SGDClassifier | 0.5859 | 0.5426 |
-| TF-IDF word/character + LinearSVC | 0.5557 | 0.5114 |
-| DummyClassifier | 0.1589 | 0.0171 |
+`*` Diagnostic values from available `predict_proba`; these candidates were not explicitly calibrated and are not exposed as probability/confidence.
 
-The selected Logistic Regression model achieved weighted F1 0.6024 over 16 categories.
+### Validation field ablation
 
-## Legacy comparison
+| Input | Fields | Accuracy | Macro F1 | Weighted F1 |
+|---|---|---:|---:|---:|
+| Full configured text | title, description, skills, requirements, experience | 0.5906 | 0.5396 | 0.5881 |
+| Title only | title | 0.6037 | 0.5386 | 0.6022 |
+| Title + technical skills | title, technical_skills | 0.5963 | 0.5314 | 0.5940 |
+| Title + skills + requirements | title, skills, requirements | 0.5840 | 0.5297 | 0.5800 |
+| Description only | description | 0.5554 | 0.4905 | 0.5513 |
 
-The pre-cleanup result was accuracy 0.5459, macro F1 0.5244, and weighted F1 0.5430. It used a random split that was not protected by canonical-text groups, so it is retained only as historical context and is not the primary result.
+Full configured text won by validation macro-F1.
 
-## Transformer status
+### Final selected test result
 
-The PhoBERT/XLM-R fine-tuning pipeline is implemented, but Transformer training has not been completed on the corrected split. No Transformer performance claim is made.
+- Model: Calibrated LinearSVC with 3-fold sigmoid calibration on training data.
+- TF-IDF: `word_char_balanced`.
+- Fields: full configured text.
+- Accuracy: 0.5759.
+- Macro F1: 0.5039.
+- Weighted F1: 0.5742.
+- Multiclass Brier score: 0.5545.
+- Expected Calibration Error: 0.0620.
+- Median inference latency: 2.36 ms/sample.
+- Training time: 190.1 seconds.
+- Estimated artifact size: 20.48 MB.
+
+Threshold 0.40 was selected on validation. Test coverage is 72.90% (5,557/7,623), accepted-example accuracy is 0.6457, and accepted-example macro-F1 is 0.5492.
+
+Observed edge cases: a full AI description was classified as IT at probability 0.4153; title-only, `AI`, and an out-of-domain cooking sentence abstained; empty and mojibake inputs were rejected.
+
+## Earlier results
+
+- Phase 1 corrected Logistic Regression test: accuracy 0.6012, macro F1 0.5623, weighted F1 0.6024.
+- Legacy pre-cleanup result: accuracy 0.5459, macro F1 0.5244, weighted F1 0.5430. It is historical only because its random split was not protected by canonical-text groups.
 
 ## Limitations
 
-Category overlap remains a source-label limitation. Classical probability calibration, abstention thresholds, field ablation, and short-title evaluation belong to Phase 2.
+Calibration and abstention improve output honesty but reduce raw test macro-F1 relative to Logistic Regression. The broad taxonomy remains overlapping, and rare classes remain difficult. Transformer training, semantic retrieval, RAG, and re-ranking are not complete.

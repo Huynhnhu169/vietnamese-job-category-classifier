@@ -1,50 +1,57 @@
 # Vietnamese Job Category Classifier
 
-Vietnamese job-category classification over the VietJobs dataset, with leakage-safe data preparation and transparent classical baselines. Transformer fine-tuning code exists, but no Transformer result is claimed until training is completed on the fixed split.
+Leakage-safe Vietnamese job classification with explicit calibration, uncertainty handling, and reproducible field ablations. Transformer training, retrieval, RAG, and re-ranking are not complete and are not claimed.
 
-## Corrected classical result
+## Phase 2 observed result
 
-The Phase 1 benchmark removes exact duplicate text-label rows and excludes every canonical text hash associated with multiple labels before splitting.
+| Selected deployment model | Accuracy | Macro F1 | Weighted F1 | ECE |
+|---|---:|---:|---:|---:|
+| Calibrated LinearSVC | 0.5759 | 0.5039 | 0.5742 | 0.0620 |
 
-| Model | Accuracy | Macro F1 | Weighted F1 |
-|---|---:|---:|---:|
-| TF-IDF + Logistic Regression | 0.6012 | 0.5623 | 0.6024 |
+The fixed test set contains 7,623 examples across 16 categories. Model, TF-IDF configuration, feature set, and abstention threshold were selected on the fixed validation split before final test evaluation.
 
-The held-out test set contains 7,623 examples across 16 categories. These are observed post-cleanup results; the former 0.5244 macro-F1 result is retained only as a legacy pre-cleanup comparison in `reports/results.md`.
+Logistic Regression achieved the best raw validation macro-F1 (0.5777). Calibrated LinearSVC was selected for deployment because it provides explicitly calibrated probabilities and supports honest abstention. Uncalibrated models expose scores, never softmax-derived probabilities.
 
-## Data integrity policy
+At probability threshold 0.40, test coverage is 72.90%, accepted-example accuracy is 64.57%, and accepted-example macro-F1 is 0.5492. Below the threshold the system returns `Khong du do tin cay de phan loai` (the CLI displays the Vietnamese UTF-8 equivalent).
 
-- Normalize text to Unicode NFC and collapse whitespace.
-- Construct one deterministic canonical text from title, description, skills, requirements, and experience.
-- Hash canonical case-folded UTF-8 text with SHA-256.
-- Keep one row per exact text-label pair.
-- Remove all examples for a text hash associated with more than one category; never silently choose a majority label.
-- Assign deterministic train/validation/test groups by text hash and write `data/processed/split_manifest.csv`.
+## Reproduce
 
-The latest audit observed 48,092 input rows, 1,139 redundant exact duplicate rows, 4,186 conflicting hashes covering 9,341 rows, and 38,106 benchmark rows after cleanup. Generated conflict details and summaries are under `outputs/data_quality/` and are ignored by Git.
-
-## Setup and verification
-
-Python 3.11 is the supported local runtime. Runtime packages are pinned in `requirements.txt`; test dependencies are in `requirements-dev.txt`.
+Python 3.11 and dependency versions in `requirements.txt` are supported.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python -m pytest -q
-.\.venv\Scripts\python -m src.train_classical --config configs/default.yaml
-.\.venv\Scripts\python -m src.evaluate --config configs/default.yaml --model-type classical
-.\.venv\Scripts\python -m src.predict --model-type classical --text "Tuyển thực tập sinh AI biết Python, SQL và xử lý ngôn ngữ tự nhiên"
+.\.venv\Scripts\python -m src.classical_phase2 --config configs/default.yaml --phase2-config configs/classical_phase2.yaml
+.\.venv\Scripts\python -m src.predict --model-type classical --text "Tuyen ky su AI biet Python va SQL"
 ```
 
-Place VietJobs at `data/raw/VietJobs/VietJobs.csv`. The raw dataset, processed manifests, generated outputs, model artifacts, and virtual environments are excluded from Git.
+Generated comparison, ablation, calibration, coverage, confusion-matrix, edge-case, metadata, and model artifacts are written under `outputs/`. Raw data, processed manifests, generated outputs, and model files are excluded from Git.
 
-## Models
+## Phase 2 experiments
 
-- Classical comparison: DummyClassifier, TF-IDF + Logistic Regression, word/character TF-IDF + LinearSVC, SGDClassifier, and ComplementNB.
-- Transformer path: `vinai/phobert-base`, with `xlm-roberta-base` as fallback. Run `notebooks/03_colab_transformer_training.ipynb` only against the same fixed split before comparing results.
+The same deterministic leakage-safe split is used throughout:
 
-## Known limitations
+- Title only: `title`.
+- Description only: `description`.
+- Title + technical skills: `title`, `technical_skills`.
+- Title + skills + requirements: `title`, combined `skills`, `requirements`.
+- Full configured text: `title`, `description`, combined `skills`, `requirements`, `experience`.
 
-The 16 broad categories overlap semantically. A short title may be ambiguous, and classical probabilities are not yet calibrated; the CLI therefore reports classical outputs as scores. Phase 2 should add calibration, abstention, field ablations, and short-title evaluation.
+The validation comparison includes DummyClassifier, Logistic Regression, LinearSVC, Calibrated LinearSVC, SGDClassifier, and ComplementNB. Two bounded word/character TF-IDF configurations are declared in `configs/classical_phase2.yaml`.
 
-Never commit API keys, the raw dataset, generated outputs, model checkpoints, `.joblib` files, SQLite databases, or personal applicant data.
+## Data integrity policy
+
+- Normalize text to Unicode NFC and collapse whitespace.
+- Construct one deterministic canonical text and SHA-256 hash.
+- Keep one exact text-label pair and remove every hash associated with multiple categories.
+- Assign deterministic train/validation/test groups by canonical hash.
+- Verify the assignment against `data/processed/split_manifest.csv` before Phase 2 runs.
+
+The audit observed 48,092 input rows, 1,139 redundant duplicate rows, 4,186 conflicting hashes covering 9,341 rows, and 38,106 benchmark rows after cleanup.
+
+## Limitations
+
+The 16 broad categories overlap. Calibration improves confidence semantics but costs raw macro-F1 and artifact size. Short and out-of-domain inputs may abstain; mojibake and empty inputs are rejected. The existing Streamlit app has not yet been migrated to the Phase 2 result-object API; use the CLI or `classify_classical()` for verified uncertainty behavior.
+
+Never commit API keys, raw data, generated outputs, model checkpoints, `.joblib` files, SQLite databases, or personal applicant data.

@@ -1,0 +1,72 @@
+experiment:
+  id: phase2_classical_v1
+  random_seed: 42
+  selection_metric: macro_f1
+  calibration_cv: 3
+  calibration_bins: 10
+  latency_repeats: 5
+  thresholds: [0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80]
+  minimum_coverage: 0.60
+  target_accuracy_gain: 0.05
+
+feature_sets:
+  title_only:
+    fields: [title]
+    weights: {title: 1}
+  description_only:
+    fields: [description]
+    weights: {description: 1}
+  title_technical_skills:
+    fields: [title, technical_skills]
+    weights: {title: 2, technical_skills: 1}
+  title_skills_requirements:
+    fields: [title, skills, requirements]
+    weights: {title: 2, skills: 1, requirements: 1}
+  full_configured_text:
+    fields: [title, description, skills, requirements, experience]
+    weights: {title: 3, description: 1, skills: 2, requirements: 1, experience: 1}
+
+tfidf_candidates:
+  - id: word_char_balanced
+    word:
+      enabled: true
+      ngram_range: [1, 2]
+      max_features: 30000
+      min_df: 2
+      max_df: 0.95
+      sublinear_tf: true
+    char:
+      enabled: true
+      ngram_range: [3, 5]
+      max_features: 30000
+      min_df: 3
+      sublinear_tf: true
+      weight: 0.5
+  - id: word_char_compact
+    word:
+      enabled: true
+      ngram_range: [1, 2]
+      max_features: 20000
+      min_df: 3
+      max_df: 0.95
+      sublinear_tf: true
+    char:
+      enabled: true
+      ngram_range: [3, 5]
+      max_features: 20000
+      min_df: 3
+      sublinear_tf: true
+      weight: 0.5
+
+models:
+  - dummy
+  - logistic_regression
+  - linear_svc
+  - calibrated_linear_svc
+  - sgd_classifier
+  - complement_nb
+
+outputs:
+  directory: outputs/evaluation/phase2
+  model_path: outputs/models/phase2_selected_classical.joblib
+  metadata_path: outputs/models/phase2_selected_classical.metadata.json

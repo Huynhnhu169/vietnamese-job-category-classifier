@@ -10,10 +10,11 @@ from src.data_quality import audit_and_resolve, canonical_job_text, normalize_un
 from src.preprocess import clean_text, clean_transformer_text
 from src.utils import load_config, project_path
 
-STANDARD_COLUMNS = ["job_id", "title", "description", "category", "salary", "location", "skills", "requirements", "benefits", "experience"]
+STANDARD_COLUMNS = ["job_id", "title", "description", "category", "salary", "location", "technical_skills", "skills", "requirements", "benefits", "experience"]
 DEFAULT_MAPPING = {
     "title": "job_title", "description": "description", "category": "category", "salary": "salary",
-    "location": "location", "skills": ["technical_skills", "soft_skills", "languages_required"],
+    "location": "location", "technical_skills": "technical_skills",
+    "skills": ["technical_skills", "soft_skills", "languages_required"],
     "requirements": ["requirements_text", "qualifications"], "benefits": "benefits", "experience": "experience_required",
 }
 
@@ -55,7 +56,7 @@ def load_jobs(config: dict, prefer_sample: bool = False, transformer_text: bool 
     configured_columns = [col for col in data_cfg.get("text_columns", ["title", "description"]) if col in jobs.columns]
     if not configured_columns:
         raise ValueError("No configured text columns are available after column mapping.")
-    for column in configured_columns:
+    for column in set(configured_columns + ["technical_skills"]):
         jobs[column] = jobs[column].map(normalize_unicode)
     weights = data_cfg.get("text_weights", {}) if not transformer_text else {}
     jobs["canonical_text"] = jobs.apply(canonical_job_text, axis=1, text_columns=configured_columns, text_weights=weights)
