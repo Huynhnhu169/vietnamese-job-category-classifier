@@ -55,3 +55,9 @@ The audit observed 48,092 input rows, 1,139 redundant duplicate rows, 4,186 conf
 The 16 broad categories overlap. Calibration improves confidence semantics but costs raw macro-F1 and artifact size. Short and out-of-domain inputs may abstain; mojibake and empty inputs are rejected. The existing Streamlit app has not yet been migrated to the Phase 2 result-object API; use the CLI or `classify_classical()` for verified uncertainty behavior.
 
 Never commit API keys, raw data, generated outputs, model checkpoints, `.joblib` files, SQLite databases, or personal applicant data.
+
+## Phase 3A: Colab preparation
+
+The Transformer CLI now consumes the Phase 1 fixed split manifest directly and validates dataset/manifest SHA-256 fingerprints before model loading. It does not create a new random split. Local preparation is complete, but PhoBERT has not been trained and no Transformer metric is claimed.
+
+Use [the exact Colab runbook](docs/COLAB_PHASE3A_RUNBOOK.md) and `notebooks/03_colab_transformer_training.ipynb`. Smoke mode uses stratified per-class subsets and a tiny model under an isolated Drive directory; official outputs and resumable checkpoints are written directly to a separate Drive directory.

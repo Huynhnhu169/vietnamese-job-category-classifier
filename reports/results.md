@@ -57,3 +57,7 @@ Observed edge cases: a full AI description was classified as IT at probability 0
 ## Limitations
 
 Calibration and abstention improve output honesty but reduce raw test macro-F1 relative to Logistic Regression. The broad taxonomy remains overlapping, and rare classes remain difficult. Transformer training, semantic retrieval, RAG, and re-ranking are not complete.
+
+## Phase 3A status
+
+Colab preparation is implemented and locally tested. The Transformer pipeline validates the fixed split manifest and dataset fingerprints, asserts zero hash overlap, isolates smoke outputs, supports checkpoint resume, writes run metadata, and exports an artifact manifest. Full Transformer training has not run, so there are no PhoBERT metrics or fine-tuning claims.

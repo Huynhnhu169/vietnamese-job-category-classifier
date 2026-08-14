@@ -1,47 +1,64 @@
 data:
   raw_path: data/raw/VietJobs/VietJobs.csv
+  dataset_sha256: 85862b06fda4e814fe0c1d8622f173d189c92758345f77df16d1232d0c49d477
   sample_path: data/sample_jobs.csv
   use_sample_if_raw_missing: false
   label_column: category
-  text_columns: [title, description, skills, requirements, benefits, experience]
+  min_class_samples: 30
+  text_columns: [title, description, skills, requirements, experience]
+  text_weights:
+    title: 3
+    description: 1
+    skills: 2
+    requirements: 1
+    experience: 1
   column_mapping:
     title: job_title
     description: description
     category: category
     salary: salary
     location: location
+    technical_skills: technical_skills
     skills: [technical_skills, soft_skills, languages_required]
     requirements: [requirements_text, qualifications]
     benefits: benefits
     experience: experience_required
 filtering:
-  remove_duplicates: true
+  data_quality_enabled: true
+  report_dir: outputs/data_quality
+  conflict_policy: remove_conflicting_hashes
   min_samples_per_class: 30
-  max_samples_per_class: null
-  top_k_categories: null
 preprocessing:
   use_word_segmentation: false
 split:
-  test_size: 0.2
-  val_size: 0.1
+  manifest_path: data/processed/split_manifest.csv
+  manifest_sha256: fee85652fc77ec4723f8e8af90b7aee1da8ef0dfd29bfa9369d4da12845988cd
   random_seed: 42
-  stratify: true
 model:
   model_name: vinai/phobert-base
-  fallback_model_name: xlm-roberta-base
   max_length: 256
   num_train_epochs: 4
   train_batch_size: 16
   eval_batch_size: 32
-  # YAML must parse this as a float, not the string "2e-5".
   learning_rate: 2.0e-5
   weight_decay: 0.01
-  warmup_ratio: 0.1
   fp16: true
   early_stopping_patience: 2
-  metric_for_best_model: macro_f1
+smoke:
+  samples_per_class_per_split: 2
+  random_seed: 42
+  model_overrides:
+    model_name: hf-internal-testing/tiny-random-roberta
+    max_length: 64
+    num_train_epochs: 1
+    train_batch_size: 8
+    eval_batch_size: 16
+    learning_rate: 5.0e-5
+    weight_decay: 0.0
+    fp16: false
+    early_stopping_patience: 1
 outputs:
+  official_root: /content/drive/MyDrive/vietjobs-transformer/official/phobert_fixed_split_v1
+  smoke_root: /content/drive/MyDrive/vietjobs-transformer/smoke/phobert_smoke_v1
   transformer_model_dir: outputs/models/phobert_job_classifier
   metrics_path: outputs/evaluation/transformer_metrics.json
-  confusion_matrix_path: outputs/evaluation/transformer_confusion_matrix.png
-  predictions_path: outputs/evaluation/transformer_predictions.csv

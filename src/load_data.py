@@ -58,12 +58,13 @@ def load_jobs(config: dict, prefer_sample: bool = False, transformer_text: bool 
         raise ValueError("No configured text columns are available after column mapping.")
     for column in set(configured_columns + ["technical_skills"]):
         jobs[column] = jobs[column].map(normalize_unicode)
-    weights = data_cfg.get("text_weights", {}) if not transformer_text else {}
-    jobs["canonical_text"] = jobs.apply(canonical_job_text, axis=1, text_columns=configured_columns, text_weights=weights)
+    hash_weights = data_cfg.get("text_weights", {})
+    jobs["canonical_text"] = jobs.apply(canonical_job_text, axis=1, text_columns=configured_columns, text_weights=hash_weights)
     jobs["text_hash"] = jobs["canonical_text"].map(stable_text_hash)
     cleaner = clean_transformer_text if transformer_text else clean_text
     use_segment = config.get("preprocessing", {}).get("use_word_segmentation", False)
-    jobs["text"] = jobs["canonical_text"].map(lambda value: cleaner(value, use_segment) if transformer_text else cleaner(value))
+    model_text = jobs.apply(canonical_job_text, axis=1, text_columns=configured_columns, text_weights={}) if transformer_text else jobs["canonical_text"]
+    jobs["text"] = model_text.map(lambda value: cleaner(value, use_segment) if transformer_text else cleaner(value))
     jobs = jobs[jobs["category"].ne("") & jobs["text"].ne("")].copy()
     filtering = config.get("filtering", {})
     if filtering.get("data_quality_enabled", True):

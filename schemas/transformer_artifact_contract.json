@@ -1,0 +1,23 @@
+{
+  "contract_version": "1.0",
+  "official_required": [
+    "model/config.json",
+    "model/model.safetensors",
+    "model/tokenizer_config.json",
+    "label_mapping.json",
+    "transformer_metrics.json",
+    "transformer_predictions.csv",
+    "transformer_confusion_matrix.png",
+    "run_metadata.json",
+    "resolved_config.yaml",
+    "split_manifest.csv",
+    "artifact_manifest.json"
+  ],
+  "checkpoint_pattern": "checkpoints/checkpoint-*",
+  "rules": [
+    "Smoke artifacts must live under a smoke-specific output directory.",
+    "Official metrics are written only after test evaluation completes.",
+    "Dataset and split-manifest SHA-256 values must match config before model loading.",
+    "Raw dataset and secrets are never included in the artifact bundle."
+  ]
+}

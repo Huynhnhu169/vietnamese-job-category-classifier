@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TransformerRunMetadata",
+  "type": "object",
+  "required": ["run_id", "run_type", "status", "model_name", "dataset_sha256", "split_manifest_sha256", "split_counts", "config_sha256", "git_commit", "library_versions", "started_at_utc"],
+  "properties": {
+    "run_id": {"type": "string"},
+    "run_type": {"enum": ["smoke", "official"]},
+    "status": {"enum": ["started", "completed", "failed"]},
+    "model_name": {"type": "string"},
+    "dataset_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "split_manifest_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "config_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "split_counts": {"type": "object", "required": ["train", "validation", "test"]},
+    "resume_from_checkpoint": {"type": ["string", "null"]},
+    "git_commit": {"type": ["string", "null"]},
+    "library_versions": {"type": "object"},
+    "started_at_utc": {"type": "string"},
+    "completed_at_utc": {"type": ["string", "null"]}
+  },
+  "additionalProperties": true
+}

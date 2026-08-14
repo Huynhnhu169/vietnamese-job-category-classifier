@@ -1,0 +1,4 @@
+# Smoke uses the same verified dataset and fixed manifest as the official run.
+# Invoke with --smoke-test; model overrides prevent downloading PhoBERT.
+extends: configs/transformer.yaml
+smoke_only: true
