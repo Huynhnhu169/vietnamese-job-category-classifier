@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Grounded career insights response",
+  "type": "object",
+  "required": ["answer", "factual_claims", "recommendations", "inferences", "predicted_category", "classifier_score", "explanation", "common_skills", "experience_summary", "search_keywords", "related_categories", "citations", "evidence", "insufficient_evidence", "abstention_reason", "provider", "provider_model", "provider_version", "retrieval_trace_id", "latency_breakdown", "prompt_version"],
+  "$defs": {"claim": {"type": "object", "required": ["text", "source_ids", "evidence_quotes"], "properties": {"text": {"type": "string", "minLength": 1}, "source_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^vietjobs:[a-f0-9]{24}$"}}, "evidence_quotes": {"type": "object"}}}},
+  "properties": {
+    "answer": {"type": "string"},
+    "factual_claims": {"type": "array", "items": {"$ref": "#/$defs/claim"}},
+    "recommendations": {"type": "array", "items": {"type": "object"}},
+    "inferences": {"type": "array", "items": {"type": "object"}},
+    "predicted_category": {"type": ["string", "null"]},
+    "classifier_score": {"type": "object", "required": ["value", "label", "is_probability", "threshold"]},
+    "explanation": {"type": "array", "items": {"$ref": "#/$defs/claim"}},
+    "common_skills": {"type": "array", "items": {"$ref": "#/$defs/claim"}},
+    "experience_summary": {"type": "array", "items": {"$ref": "#/$defs/claim"}},
+    "search_keywords": {"type": "array", "items": {"type": "string"}},
+    "related_categories": {"type": "array", "items": {"type": "string"}},
+    "citations": {"type": "array"}, "evidence": {"type": "array"},
+    "insufficient_evidence": {"type": "boolean"},
+    "abstention_reason": {"type": ["string", "null"]},
+    "provider": {"type": "string"},
+    "provider_model": {"type": "string"},
+    "provider_version": {"type": "string"},
+    "retrieval_trace_id": {"type": "string"},
+    "latency_breakdown": {"type": "object", "required": ["classifier_ms", "retrieval_ms", "reranking_ms", "generation_ms", "total_ms"]},
+    "prompt_version": {"const": "phase6-grounded-v1"}
+  }
+}

@@ -1,0 +1,8 @@
+provider:
+  kind: openai_compatible
+  timeout_seconds: 30
+  max_retries: 2
+  required_environment:
+    - RAG_API_BASE
+    - RAG_API_KEY
+    - RAG_MODEL

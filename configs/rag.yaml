@@ -1,0 +1,15 @@
+extends: configs/reranking.yaml
+rag:
+  prompt_version: phase6-grounded-v1
+  provider: openai_compatible
+  timeout_seconds: 30
+  max_retries: 2
+  max_repair_attempts: 1
+  max_context_tokens: 1800
+  max_document_tokens: 320
+  max_output_characters: 16000
+  evidence_top_k: 5
+  minimum_evidence_count: 2
+  minimum_category_matches: 1
+  output_dir: outputs/rag
+  evaluation_path: data/evaluation/rag_queries.json
