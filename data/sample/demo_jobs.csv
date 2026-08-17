@@ -1,0 +1,9 @@
+job_id,title,description,category,location,skills,experience,contract_type
+demo-001,Lập trình viên Python Backend,"Phát triển REST API, xử lý dữ liệu và tích hợp PostgreSQL.",công_nghệ_thông_tin_kỹ_thuật_số,Hà Nội,"Python, FastAPI, PostgreSQL",2 năm,Toàn thời gian
+demo-002,Kỹ sư Machine Learning,"Huấn luyện mô hình học máy, xây dựng pipeline dữ liệu và triển khai dịch vụ dự đoán.",công_nghệ_thông_tin_kỹ_thuật_số,Hồ Chí Minh,"Python, scikit-learn, Docker",2 năm,Toàn thời gian
+demo-003,Chuyên viên phân tích dữ liệu,"Phân tích dữ liệu kinh doanh bằng SQL, Power BI và Python.",công_nghệ_thông_tin_kỹ_thuật_số,Đà Nẵng,"SQL, Power BI, Python",1 năm,Toàn thời gian
+demo-004,Kế toán tổng hợp,"Theo dõi sổ sách, lập báo cáo tài chính và đối chiếu công nợ.",tài_chính_kế_toán_ngân_hàng_bảo_hiểm,Hà Nội,"Excel, báo cáo tài chính",2 năm,Toàn thời gian
+demo-005,Nhân viên kinh doanh,"Tìm kiếm khách hàng, tư vấn sản phẩm và quản lý quan hệ khách hàng.",kinh_doanh_bán_hàng_chăm_sóc_khách_hàng,Hồ Chí Minh,"Bán hàng, giao tiếp, CRM",Không yêu cầu,Toàn thời gian
+demo-006,Chuyên viên Digital Marketing,"Lập kế hoạch nội dung, tối ưu SEO và theo dõi chiến dịch quảng cáo.",marketing_truyền_thông_quảng_cáo_nội_dung,Hà Nội,"SEO, Content, Google Ads",1 năm,Toàn thời gian
+demo-007,Điều phối viên Logistics,"Điều phối vận tải, theo dõi đơn hàng và xử lý chứng từ xuất nhập khẩu.",logistics_vận_tải_chuỗi_cung_ứng,Hải Phòng,"Logistics, chứng từ, Excel",1 năm,Toàn thời gian
+demo-008,Giáo viên tiếng Anh,"Giảng dạy tiếng Anh giao tiếp và xây dựng giáo án cho học viên nhỏ tuổi.",giáo_dục_đào_tạo_nghiên_cứu,Hồ Chí Minh,"Tiếng Anh, giảng dạy, giao tiếp",1 năm,Bán thời gian

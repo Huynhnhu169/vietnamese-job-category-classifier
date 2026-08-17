@@ -1,0 +1,7 @@
+classification:
+  artifact_path: outputs/models/phase2_selected_classical.joblib
+  metadata_path: outputs/models/phase2_selected_classical.metadata.json
+  categories_from_artifact: true
+  random_seed: 42
+  dataset_sha256: 85862b06fda4e814fe0c1d8622f173d189c92758345f77df16d1232d0c49d477
+  split_manifest_sha256: fee85652fc77ec4723f8e8af90b7aee1da8ef0dfd29bfa9369d4da12845988cd

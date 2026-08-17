@@ -1,0 +1,111 @@
+artifacts:
+  - id: sanitized_sample
+    path: data/sample/demo_jobs.csv
+    committed: true
+    external_download: false
+    generated_locally: false
+    required_for_demo: true
+    required_for_full: true
+    rebuild_command: not_required
+    sha256: verify_from_repository
+    license: repository_MIT_synthetic_data
+  - id: classical_model
+    path: outputs/models/phase2_selected_classical.joblib
+    committed: false
+    external_download: false
+    generated_locally: true
+    required_for_demo: false
+    required_for_full: true
+    rebuild_command: python -m src.classical_phase2 --config configs/default.yaml --phase2-config configs/classical_phase2.yaml
+    sha256: outputs/models/phase2_selected_classical.metadata.json
+    license: repository_code_dataset_terms_apply
+  - id: phobert_evidence
+    path: reports/phase3_transformer_results.md
+    committed: true
+    external_download: false
+    generated_locally: false
+    required_for_demo: false
+    required_for_full: false
+    rebuild_command: follow docs/COLAB_PHASE3A_RUNBOOK.md
+    sha256: recorded_in_report
+    license: MIT
+  - id: phobert_checkpoint
+    path: outputs/transformer/model/model.safetensors
+    committed: false
+    external_download: true
+    generated_locally: true
+    required_for_demo: false
+    required_for_full: false
+    rebuild_command: follow docs/COLAB_PHASE3A_RUNBOOK.md
+    sha256: external_artifact_manifest
+    license: MIT
+  - id: phobert_predictions
+    path: outputs/transformer/test_predictions.csv
+    committed: false
+    external_download: true
+    generated_locally: true
+    required_for_demo: false
+    required_for_full: false
+    rebuild_command: follow docs/COLAB_PHASE3A_RUNBOOK.md
+    sha256: external_artifact_manifest
+    license: dataset_terms_apply
+  - id: bm25_index
+    path: outputs/retrieval/bm25_index.npz
+    committed: false
+    external_download: false
+    generated_locally: true
+    required_for_demo: false
+    required_for_full: true
+    rebuild_command: python -m src.retrieval_cli --config configs/retrieval.yaml build
+    sha256: outputs/retrieval/bm25_index.npz.metadata.json
+    license: dataset_terms_apply
+  - id: dense_faiss
+    path: outputs/retrieval/dense.faiss
+    committed: false
+    external_download: false
+    generated_locally: true
+    required_for_demo: false
+    required_for_full: true
+    rebuild_command: python -m src.retrieval_cli --config configs/retrieval.yaml build
+    sha256: outputs/retrieval/dense_metadata.json
+    license: MIT_model_dataset_terms_apply
+  - id: dense_embeddings
+    path: outputs/retrieval/dense_embeddings.npy
+    committed: false
+    external_download: false
+    generated_locally: true
+    required_for_demo: false
+    required_for_full: true
+    rebuild_command: python -m src.retrieval_cli --config configs/retrieval.yaml build
+    sha256: outputs/retrieval/dense_metadata.json
+    license: dataset_terms_apply
+  - id: reranker_cache
+    path: huggingface_cache/cross_encoder
+    committed: false
+    external_download: true
+    generated_locally: false
+    required_for_demo: false
+    required_for_full: true
+    rebuild_command: downloaded_by_sentence_transformers_in_full_mode
+    sha256: pinned_model_revision_in_configs/reranking.yaml
+    license: Apache-2.0
+  - id: fixture_validator_artifact
+    path: outputs/rag/evaluation/fixture_validator_evaluation.json
+    committed: false
+    external_download: false
+    generated_locally: true
+    required_for_demo: false
+    required_for_full: false
+    rebuild_command: python -m scripts.evaluate_rag
+    sha256: generated_from_versioned_fixture_set
+    license: repository_MIT_synthetic_data
+  - id: live_evaluation_artifact
+    path: reports/phase6_live_evaluation_status.json
+    committed: true
+    external_download: false
+    generated_locally: true
+    required_for_demo: false
+    required_for_full: false
+    rebuild_command: python -m scripts.evaluate_live_rag
+    sha256: evaluation_set_hash_in_artifact
+    license: repository_MIT_synthetic_data

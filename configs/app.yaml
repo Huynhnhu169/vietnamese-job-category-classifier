@@ -1,0 +1,14 @@
+app:
+  name: Vietnamese Job Intelligence API
+  version: 1.0.0
+  mode: demo
+  host: 0.0.0.0
+  port: 8000
+  request_timeout_seconds: 45
+  max_text_characters: 12000
+  sample_path: data/sample/demo_jobs.csv
+  model_config: configs/model.yaml
+  retrieval_config: configs/reranking.yaml
+  rag_config: configs/rag.yaml
+  provider_config: configs/provider.yaml
+  metrics_directory: reports
