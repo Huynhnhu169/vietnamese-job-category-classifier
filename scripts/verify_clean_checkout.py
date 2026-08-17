@@ -52,7 +52,7 @@ def verify(install: bool = False) -> dict:
         if install:
             commands.append(run([str(python), '-m', 'venv', '.venv-clean'], checkout, os.environ.copy()))
             python = checkout / '.venv-clean' / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
-            commands.append(run([str(python), '-m', 'pip', 'install', '-r', 'requirements-ci.txt'], checkout, os.environ.copy()))
+            commands.append(run([str(python), '-m', 'pip', 'install', '-r', 'requirements.txt'], checkout, os.environ.copy()))
         env = os.environ.copy(); env.update({'APP_MODE': 'demo', 'PYTHONUTF8': '1'})
         for command in (
             [str(python), '-m', 'scripts.demo_preflight'],
@@ -69,7 +69,7 @@ def verify(install: bool = False) -> dict:
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument('--install', action='store_true')
-    parser.add_argument('--output', default='reports/clean_checkout_verification.json')
+    parser.add_argument('--output', default='outputs/audits/clean_checkout_verification.json')
     args = parser.parse_args(argv)
     report = verify(args.install)
     write_json(args.output, report)

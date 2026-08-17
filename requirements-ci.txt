@@ -1,4 +1,0 @@
--r requirements-demo.txt
-pytest==8.4.1
-ruff==0.12.7
-pip-audit==2.9.0

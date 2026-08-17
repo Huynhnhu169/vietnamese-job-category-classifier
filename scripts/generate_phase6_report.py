@@ -33,7 +33,18 @@ def render(fixture: dict, live: dict) -> str:
         f"- Sanitized cases available: {live['case_count']}.",
         f"- Provider/model: {live['provider']} / {live['model']}.",
     ]
-    if live_metrics:
+    if live_metrics and 'successful_case_count' in live_metrics:
+        lines.extend([
+            '- Cases run: {}.'.format(live_metrics['case_count_run']),
+            '- Successful cases: {}/{}.'.format(live_metrics['successful_case_count'], live_metrics['case_count_run']),
+            '- Citation-contract validity on applicable successful cases: {} ({} scored cases).'.format(live_metrics['citation_contract_validity_rate'], live_metrics['citation_scored_case_count']),
+            '- Structurally unsupported claims: {}/{}.'.format(live_metrics['structurally_unsupported_claim_count'], live_metrics['claim_count']),
+            '- Abstention correctness: {}.'.format(live_metrics['abstention_correctness']),
+            '- Provider error rate: {}.'.format(live_metrics['provider_error_rate']),
+            '- End-to-end latency p50/p95: {:.1f}/{:.1f} ms.'.format(live_metrics['latency_p50_ms'], live_metrics['latency_p95_ms']),
+            '- Citation correctness, citation completeness, unsupported-claim rate, and answer relevance remain pending human review.' if live_metrics.get('human_review_required') else '',
+        ])
+    elif live_metrics:
         lines.extend([
             f"- Cases run: {live_metrics['case_count_run']}.",
             f"- Citation correctness: {live_metrics['citation_correctness']}.",
@@ -53,8 +64,8 @@ def render(fixture: dict, live: dict) -> str:
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument('--fixture', default='outputs/rag/evaluation/fixture_validator_evaluation.json')
-    parser.add_argument('--live', default='reports/phase6_live_evaluation_status.json')
-    parser.add_argument('--output', default='reports/phase6_rag_results.md')
+    parser.add_argument('--live', default='data/evaluation/phase6_live_evaluation_status.json')
+    parser.add_argument('--output', default='outputs/evaluation/phase6_rag_results.md')
     args = parser.parse_args(argv)
     fixture = json.loads(project_path(args.fixture).read_text(encoding='utf-8'))
     live = json.loads(project_path(args.live).read_text(encoding='utf-8'))

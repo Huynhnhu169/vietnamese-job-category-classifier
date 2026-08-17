@@ -4,10 +4,9 @@ Portfolio-ready, leakage-safe Vietnamese job classification, hybrid retrieval,
 cross-encoder re-ranking, and citation-grounded career insights. The classifier
 remains authoritative; retrieval and generation provide supporting evidence.
 
-No public deployment URL is claimed. The canonical Phase 7 runbook is in
-`README_PHASE7.md` and is kept byte-readable for clean-checkout verification.
+No public deployment URL is claimed. Reproduction, architecture, artifact, and deployment guidance is consolidated in `docs/PROJECT_GUIDE.md`; observed evidence is consolidated in `reports/PORTFOLIO_REPORT.md`.
 
-The implemented scope includes calibrated classification, fixed-split PhoBERT evidence, evaluated semantic/hybrid retrieval, opt-in cross-encoder re-ranking, and citation-validated RAG orchestration. Live-provider RAG evaluation remains explicitly unrun until authorized.
+The implemented scope includes calibrated classification, fixed-split PhoBERT evidence, evaluated semantic/hybrid retrieval, opt-in cross-encoder re-ranking, and citation-validated RAG orchestration. A 20-case live-provider RAG evaluation was executed, but its 60% provider-error rate does not pass the production-quality gate.
 
 ## Phase 2 observed result
 
@@ -27,7 +26,7 @@ Python 3.11 and dependency versions in `requirements.txt` are supported.
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python -m pip install -r requirements.txt
 .\.venv\Scripts\python -m pytest -q
 .\.venv\Scripts\python -m src.classical_phase2 --config configs/default.yaml --phase2-config configs/classical_phase2.yaml
 .\.venv\Scripts\python -m src.predict --model-type classical --text "Tuyen ky su AI biet Python va SQL"
@@ -74,19 +73,19 @@ PhoBERT-base was fine-tuned on Colab using the exact Phase 1 fixed split. The re
 
 The official test partition contains 7,623 examples across 16 categories. Checkpoint selection used validation macro-F1; the best checkpoint was epoch 3 / step 5,004 with validation macro-F1 0.5752. The generated model and checkpoints remain outside Git under the artifact policy.
 
-Phase 3 is not yet fully closed: local/Colab inference latency, Transformer calibration or abstention, and dedicated short/OOD robustness evaluation are not present in this run. See `reports/phase3_transformer_results.md` for the verified evidence and remaining gates.
+Phase 3 is not yet fully closed: local/Colab inference latency, Transformer calibration or abstention, and dedicated short/OOD robustness evaluation are not present in this run. See `reports/PORTFOLIO_REPORT.md` for the verified evidence and remaining gates.
 
 ## Phase 3A: Colab preparation
 
 The Transformer CLI consumes the Phase 1 fixed split manifest directly and validates dataset/manifest SHA-256 fingerprints before model loading. It does not create a new random split. Preparation and the first official PhoBERT run are complete.
 
-Use [the exact Colab runbook](docs/COLAB_PHASE3A_RUNBOOK.md) and `notebooks/03_colab_transformer_training.ipynb`. Smoke mode uses stratified per-class subsets and a tiny model under an isolated Drive directory; official outputs and resumable checkpoints are written directly to a separate Drive directory.
+Use [the exact Colab runbook](docs/PROJECT_GUIDE.md) and `notebooks/03_colab_transformer_training.ipynb`. Smoke mode uses stratified per-class subsets and a tiny model under an isolated Drive directory; official outputs and resumable checkpoints are written directly to a separate Drive directory.
 
 Local-to-Colab preparation:
 
 ```powershell
-.\.venv\Scripts\python scripts/download_vietjobs.py --accept-license
-.\.venv\Scripts\python scripts/phase3_preflight.py --report outputs/phase3/utf8_preflight_verification.json
+.\.venv\Scripts\python -m scripts.download_vietjobs --accept-license
+.\.venv\Scripts\python -m scripts.phase3_preflight --report outputs/phase3/utf8_preflight_verification.json
 ```
 
 The dataset downloader pins the Hugging Face revision and verifies the exact Phase 1 SHA-256 before installing the file.
@@ -103,7 +102,7 @@ The retrieval corpus contains 30,483 unique train+validation records; all 7,623 
 
 Hybrid RRF is the quality choice for top-10 similar-job search, but it is not universally better: BM25 has the best MRR and substantially lower latency. Metrics use evaluation set v1.1 with 12 manually inspected, pooled queries. Corpus fingerprint: `ab01461de280c703f92b026ea0f7200451eb3614f6b7b0633ec364592ed6ad43`; evaluation fingerprint: `187407c72086a0896bfcc2a315e7011090740ef9113bb94c8bedb428827f3740`.
 
-See `docs/PHASE4_RETRIEVAL.md` for architecture and commands, and `reports/phase4_retrieval_results.md` for observed results and limitations.
+See `docs/PROJECT_GUIDE.md` for architecture and commands, and `reports/PORTFOLIO_REPORT.md` for observed results and limitations.
 
 ## Phase 5-6: re-ranking and grounded RAG
 
@@ -134,7 +133,7 @@ Model Evaluation, and Error Analysis tabs. It labels calibrated values
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements-demo.txt
+.\.venv\Scripts\python -m pip install -r requirements.txt
 $env:APP_MODE='demo'
 .\.venv\Scripts\python -m pytest -q
 .\.venv\Scripts\uvicorn src.api.main:app --host 0.0.0.0 --port 8000
@@ -144,7 +143,7 @@ $env:APP_MODE='demo'
 API documentation is at `http://localhost:8000/docs`. Demo mode uses only the
 synthetic sanitized sample and needs no model/API key. Full mode uses ignored
 artifacts and environment-only provider configuration; see
-`docs/DEPLOYMENT.md`.
+`docs/PROJECT_GUIDE.md`.
 
 ```powershell
 docker build -t vietnamese-job-intelligence:demo .
@@ -175,7 +174,7 @@ python -m scripts.audit_public_repo --include-working-tree
 
 The upstream VietJobs metadata did not declare a machine-readable license at
 audit time, so raw data is not redistributed. Model/data terms and artifact
-mounts are documented in `docs/LICENSES_AND_DATA.md` and `docs/DEPLOYMENT.md`.
+mounts are documented in `docs/PROJECT_GUIDE.md`.
 The public demo contains no real employer/applicant records.
 
 ## Artifact availability
@@ -204,7 +203,4 @@ The machine-readable source of truth is configs/artifacts.yaml.
 - Never expose applicant PII, private applications, restricted raw data, or keys.
 - The system is not deployed, monitored, or production-ready.
 
-The complete Phase 7 architecture, API examples, observed tables, commands, and
-privacy notes are also collected in `README_PHASE7.md`. Screenshots are not
-committed; run deterministic demo mode to inspect the current UI. No repository
-URL is advertised because public visibility has not been independently verified.
+The complete architecture, commands, artifact policy, and privacy notes are in `docs/PROJECT_GUIDE.md`; observed metrics and claim gates are in `reports/PORTFOLIO_REPORT.md`. Screenshots are not committed; run deterministic demo mode to inspect the current UI. No repository URL is advertised because public visibility has not been independently verified.

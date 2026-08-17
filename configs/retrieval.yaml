@@ -1,0 +1,25 @@
+extends: configs/default.yaml
+split:
+  manifest_path: data/processed/split_manifest.csv
+  manifest_sha256: fee85652fc77ec4723f8e8af90b7aee1da8ef0dfd29bfa9369d4da12845988cd
+retrieval:
+  corpus_splits: [train, validation]
+  forbidden_splits: [test]
+  model_name: intfloat/multilingual-e5-small
+  embedding_batch_size: 64
+  max_length: 128
+  normalize_embeddings: true
+  rrf_k: 60
+  candidate_k: 100
+  default_top_k: 10
+  bm25_k1: 1.5
+  bm25_b: 0.75
+  corpus_path: outputs/retrieval/corpus.csv
+  corpus_metadata_path: outputs/retrieval/corpus_metadata.json
+  bm25_path: outputs/retrieval/bm25_index.npz
+  dense_index_path: outputs/retrieval/dense.faiss
+  dense_embeddings_path: outputs/retrieval/dense_embeddings.npy
+  vector_mapping_path: outputs/retrieval/vector_mapping.json
+  dense_metadata_path: outputs/retrieval/dense_metadata.json
+  evaluation_path: data/evaluation/retrieval_queries.json
+  benchmark_dir: outputs/retrieval/benchmark

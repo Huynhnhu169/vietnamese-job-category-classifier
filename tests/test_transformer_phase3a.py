@@ -3,7 +3,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from src.train_transformer import parse_args, resolve_checkpoint, resolve_output_dir
+from src.train_transformer import parse_args, resolve_checkpoint, resolve_model_config, resolve_output_dir
 from src.transformer_data import attach_fixed_splits, load_fixed_split_manifest, sha256_file, stratified_smoke_sample
 from src.data_quality import canonical_job_text, stable_text_hash
 
@@ -70,3 +70,18 @@ def test_transformer_model_text_does_not_change_phase1_hash_basis():
     transformer_text = canonical_job_text(row, ["title", "description"], {})
     assert phase1_canonical != transformer_text
     assert stable_text_hash(phase1_canonical) == stable_text_hash("AI AI AI Python")
+
+
+def test_smoke_only_allows_mismatched_classifier_head():
+    source = Path("src/train_transformer.py").read_text(encoding="utf-8")
+    assert "ignore_mismatched_sizes=bool(smoke_test)" in source
+
+
+def test_smoke_metadata_uses_effective_model_override():
+    config = {
+        "model": {"model_name": "vinai/phobert-base", "max_length": 256},
+        "smoke": {"model_overrides": {"model_name": "tiny-random-roberta", "max_length": 64}},
+    }
+    assert resolve_model_config(config, True)["model_name"] == "tiny-random-roberta"
+    assert resolve_model_config(config, True)["max_length"] == 64
+    assert resolve_model_config(config, False)["model_name"] == "vinai/phobert-base"

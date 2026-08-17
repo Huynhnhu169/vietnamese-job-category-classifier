@@ -14,6 +14,10 @@ __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
 .venv/
 venv/
 wandb/
@@ -23,3 +27,5 @@ checkpoints/
 huggingface_cache/
 *.partial
 clean_checkout/
+
+tests/

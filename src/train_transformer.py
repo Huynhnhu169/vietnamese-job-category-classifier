@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import inspect
 import json
+import os
 import platform
 import shutil
 import subprocess
@@ -70,6 +71,11 @@ def resolve_output_dir(config: dict, cli_output_dir: str | None, smoke_test: boo
     return target
 
 
+def resolve_model_config(config: dict, smoke_test: bool) -> dict:
+    overrides = config.get("smoke", {}).get("model_overrides", {}) if smoke_test else {}
+    return {**config["model"], **overrides}
+
+
 def resolve_checkpoint(value, output_dir: Path):
     if value is None: return None
     if value is True:
@@ -97,11 +103,12 @@ def prepare_run(config: dict, output_dir: Path, smoke_test: bool, resume_checkpo
     if using_sample: raise ValueError("Transformer runs require the full verified VietJobs dataset.")
     splits = load_transformer_splits(jobs, config, smoke_test)
     config_sha = hashlib.sha256(yaml.safe_dump(config, sort_keys=True, allow_unicode=True).encode()).hexdigest()
+    model_cfg = resolve_model_config(config, smoke_test)
     now = datetime.now(timezone.utc)
     metadata = {
         "run_id": f"{'smoke' if smoke_test else 'official'}-{now.strftime('%Y%m%dT%H%M%SZ')}",
         "run_type": "smoke" if smoke_test else "official", "status": "started",
-        "model_name": config["model"]["model_name"], "dataset_sha256": config["data"]["dataset_sha256"],
+        "model_name": model_cfg["model_name"], "dataset_sha256": config["data"]["dataset_sha256"],
         "split_manifest_sha256": config["split"]["manifest_sha256"], "config_sha256": config_sha,
         "split_counts": {name: len(frame) for name, frame in splits.items()},
         "resume_from_checkpoint": resume_checkpoint, "git_commit": _git_commit(),
@@ -116,6 +123,10 @@ def prepare_run(config: dict, output_dir: Path, smoke_test: bool, resume_checkpo
 
 
 def train_transformer(config: dict, output_dir: Path, smoke_test=False, resume_from_checkpoint=None):
+    os.environ.setdefault("USE_TF", "0")
+    os.environ.setdefault("USE_FLAX", "0")
+    os.environ.setdefault("TRANSFORMERS_NO_TF", "1")
+    os.environ.setdefault("TRANSFORMERS_NO_FLAX", "1")
     import torch
     from transformers import AutoModelForSequenceClassification, AutoTokenizer, DataCollatorWithPadding, EarlyStoppingCallback, Trainer, TrainingArguments
 
@@ -124,11 +135,19 @@ def train_transformer(config: dict, output_dir: Path, smoke_test=False, resume_f
     encoder = LabelEncoder().fit(pd.concat([frame["category"] for frame in splits.values()]))
     for frame in splits.values(): frame["label"] = encoder.transform(frame["category"])
     write_json(output_dir / "label_mapping.json", {str(i): label for i, label in enumerate(encoder.classes_)})
-    model_cfg = {**config["model"], **(config.get("smoke", {}).get("model_overrides", {}) if smoke_test else {})}
+    model_cfg = resolve_model_config(config, smoke_test)
     tokenizer = AutoTokenizer.from_pretrained(model_cfg["model_name"])
     datasets = {name: TokenizedTextDataset(frame["text"], frame["label"], tokenizer, int(model_cfg["max_length"])) for name, frame in splits.items()}
     id2label = {i: label for i, label in enumerate(encoder.classes_)}
-    model = AutoModelForSequenceClassification.from_pretrained(model_cfg["model_name"], num_labels=len(id2label), id2label=id2label, label2id={v: k for k, v in id2label.items()})
+    model = AutoModelForSequenceClassification.from_pretrained(
+        model_cfg["model_name"],
+        num_labels=len(id2label),
+        id2label=id2label,
+        label2id={v: k for k, v in id2label.items()},
+        # The tiny smoke checkpoint ships with a 2-label head. Replace only that
+        # smoke head with a fresh 16-label layer; keep official loading strict.
+        ignore_mismatched_sizes=bool(smoke_test),
+    )
     checkpoint_dir = output_dir / "checkpoints"
     kwargs = dict(output_dir=str(checkpoint_dir), num_train_epochs=float(model_cfg["num_train_epochs"]),
         per_device_train_batch_size=int(model_cfg["train_batch_size"]), per_device_eval_batch_size=int(model_cfg["eval_batch_size"]),

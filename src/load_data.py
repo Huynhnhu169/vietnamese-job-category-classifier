@@ -1,19 +1,22 @@
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
 
 import pandas as pd
 
 from src.data_quality import audit_and_resolve, canonical_job_text, normalize_unicode, stable_text_hash
 from src.preprocess import clean_text, clean_transformer_text
-from src.utils import load_config, project_path
+from src.utils import console_json, load_config, project_path
 
-STANDARD_COLUMNS = ["job_id", "title", "description", "category", "salary", "location", "technical_skills", "skills", "requirements", "benefits", "experience"]
+STANDARD_COLUMNS = [
+    "job_id", "title", "description", "category", "salary", "salary_min", "salary_max", "salary_avg",
+    "location", "contract_type", "technical_skills", "skills", "requirements", "benefits", "experience",
+]
 DEFAULT_MAPPING = {
     "title": "job_title", "description": "description", "category": "category", "salary": "salary",
     "location": "location", "technical_skills": "technical_skills",
+    "contract_type": "contract_type", "salary_min": "salary_min", "salary_max": "salary_max", "salary_avg": "salary_avg",
     "skills": ["technical_skills", "soft_skills", "languages_required"],
     "requirements": ["requirements_text", "qualifications"], "benefits": "benefits", "experience": "experience_required",
 }
@@ -69,7 +72,7 @@ def load_jobs(config: dict, prefer_sample: bool = False, transformer_text: bool 
     filtering = config.get("filtering", {})
     if filtering.get("data_quality_enabled", True):
         jobs, quality_report = audit_and_resolve(jobs, filtering.get("report_dir", "outputs/data_quality"))
-        print("Data quality:", json.dumps(quality_report, ensure_ascii=False))
+        console_json(quality_report, 'Data quality: ')
     minimum = int(filtering.get("min_samples_per_class", data_cfg.get("min_class_samples", 1)))
     counts = jobs["category"].value_counts()
     jobs = jobs[jobs["category"].isin(counts[counts >= minimum].index)].copy()
@@ -84,7 +87,7 @@ def load_jobs(config: dict, prefer_sample: bool = False, transformer_text: bool 
     print(f"Columns found: {', '.join(raw.columns)}")
     print(f"Text columns used: {', '.join(configured_columns)}")
     print(f"Rows after cleaning: {len(jobs)}; categories: {jobs['category'].nunique()}")
-    print("Category distribution:", json.dumps(jobs["category"].value_counts().to_dict(), ensure_ascii=False))
+    console_json(jobs["category"].value_counts().to_dict(), 'Category distribution: ')
     return jobs.reset_index(drop=True), using_sample, source
 
 

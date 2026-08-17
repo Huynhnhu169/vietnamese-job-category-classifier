@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RetrievalResult",
+  "type": "object",
+  "required": ["rank", "document_id", "source_job_id", "score", "score_type", "title", "category", "location", "experience", "contract_type", "salary"],
+  "properties": {
+    "rank": {"type": "integer", "minimum": 1},
+    "document_id": {"type": "string", "pattern": "^vietjobs:[a-f0-9]{24}$"},
+    "source_job_id": {"type": "string"},
+    "score": {"type": "number"},
+    "score_type": {"enum": ["bm25", "cosine", "rrf"]},
+    "title": {"type": "string"},
+    "category": {"type": "string"},
+    "location": {"type": "string"},
+    "experience": {"type": "string"},
+    "contract_type": {"type": "string"},
+    "salary": {"type": "string"}
+  },
+  "additionalProperties": false
+}

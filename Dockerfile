@@ -6,8 +6,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     APP_MODE=demo
 
 WORKDIR /app
-COPY requirements-demo.txt ./
-RUN python -m pip install --upgrade pip==25.1.1 && python -m pip install -r requirements-demo.txt
+COPY requirements.txt ./
+RUN python -m pip install --upgrade pip==25.1.1 && python -m pip install -r requirements.txt
 
 RUN groupadd --system app && useradd --system --gid app --home /app app
 COPY --chown=app:app src ./src

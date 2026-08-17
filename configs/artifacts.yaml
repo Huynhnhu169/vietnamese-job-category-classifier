@@ -20,13 +20,13 @@ artifacts:
     sha256: outputs/models/phase2_selected_classical.metadata.json
     license: repository_code_dataset_terms_apply
   - id: phobert_evidence
-    path: reports/phase3_transformer_results.md
+    path: reports/PORTFOLIO_REPORT.md
     committed: true
     external_download: false
     generated_locally: false
     required_for_demo: false
     required_for_full: false
-    rebuild_command: follow docs/COLAB_PHASE3A_RUNBOOK.md
+    rebuild_command: follow docs/PROJECT_GUIDE.md
     sha256: recorded_in_report
     license: MIT
   - id: phobert_checkpoint
@@ -36,7 +36,7 @@ artifacts:
     generated_locally: true
     required_for_demo: false
     required_for_full: false
-    rebuild_command: follow docs/COLAB_PHASE3A_RUNBOOK.md
+    rebuild_command: follow docs/PROJECT_GUIDE.md
     sha256: external_artifact_manifest
     license: MIT
   - id: phobert_predictions
@@ -46,7 +46,7 @@ artifacts:
     generated_locally: true
     required_for_demo: false
     required_for_full: false
-    rebuild_command: follow docs/COLAB_PHASE3A_RUNBOOK.md
+    rebuild_command: follow docs/PROJECT_GUIDE.md
     sha256: external_artifact_manifest
     license: dataset_terms_apply
   - id: bm25_index
@@ -100,7 +100,7 @@ artifacts:
     sha256: generated_from_versioned_fixture_set
     license: repository_MIT_synthetic_data
   - id: live_evaluation_artifact
-    path: reports/phase6_live_evaluation_status.json
+    path: data/evaluation/phase6_live_evaluation_status.json
     committed: true
     external_download: false
     generated_locally: true

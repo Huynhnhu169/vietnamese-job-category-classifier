@@ -14,11 +14,11 @@ def test_docker_is_non_root_healthy_and_excludes_private_artifacts():
         assert value in ignore
 
 
-def test_ci_is_lightweight_and_needs_no_secret_or_large_model():
+def test_ci_uses_unified_requirements_and_needs_no_secret():
     workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8"))
     rendered = str(workflow)
-    assert "requirements-ci.txt" in rendered and "pytest -q" in rendered and "ruff check" in rendered
-    assert "RAG_API_KEY" not in rendered and "requirements.txt" not in rendered
+    assert "requirements.txt" in rendered and "pytest -q" in rendered and "ruff check" in rendered
+    assert "RAG_API_KEY" not in rendered
 
 
 def test_sanitized_demo_dataset_is_utf8_and_contains_no_contact_data():
@@ -32,5 +32,5 @@ def test_readme_commands_and_entrypoints_exist():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     for value in ("src.api.main:app", "streamlit_app.py", "scripts.audit_public_repo", "Dockerfile", "POST /explain"):
         assert value in readme
-    for path in ("streamlit_app.py", "src/api/main.py", "configs/app.yaml", "requirements-demo.txt", ".env.example"):
+    for path in ("streamlit_app.py", "src/api/main.py", "configs/app.yaml", "requirements.txt", ".env.example"):
         assert (ROOT / path).exists()

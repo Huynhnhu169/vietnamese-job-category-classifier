@@ -1,8 +1,34 @@
-pandas==3.0.3
+# Python 3.11 — unified runtime, training, demo, and CI environment.
+
+# Data and classical ML
 numpy==2.4.6
+pandas==3.0.3
+scipy==1.17.1
 scikit-learn==1.9.0
 joblib==1.5.3
 PyYAML==6.0.3
-streamlit==1.59.2
 matplotlib==3.11.0
 seaborn==0.13.2
+
+# API and UI
+fastapi==0.141.1
+starlette==1.6.0
+pydantic==2.11.7
+uvicorn==0.35.0
+httpx==0.28.1
+streamlit==1.59.2
+
+# Retrieval, re-ranking, and Transformer training
+faiss-cpu==1.15.0
+sentence-transformers==5.7.0
+torch==2.13.0
+transformers==5.15.0
+accelerate==1.14.0
+safetensors==0.8.0
+huggingface-hub==1.23.0
+sentencepiece==0.2.2
+
+# Verification and CI
+pytest==8.4.1
+ruff==0.12.7
+pip-audit==2.9.0
