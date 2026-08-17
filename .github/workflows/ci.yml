@@ -1,0 +1,40 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      APP_MODE: demo
+      PYTHONUTF8: "1"
+      USE_TF: "0"
+      USE_FLAX: "0"
+      TRANSFORMERS_NO_TF: "1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+      - uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38 # v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install -r requirements-ci.txt
+      - run: python -m pip check
+      - name: Syntax and lint
+        run: |
+          python -m compileall -q src tests scripts streamlit_app.py
+          ruff check .
+      - name: Public repository safety
+        run: python -m scripts.audit_public_repo
+      - name: Unit and lightweight integration tests
+        run: pytest -q
+      - name: Dependency vulnerability audit
+        run: pip-audit -r requirements-demo.txt
+      - name: Build deterministic demo image
+        run: docker build --pull=false -t vietnamese-job-intelligence:ci .

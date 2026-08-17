@@ -1,0 +1,17 @@
+[project]
+name = "vietnamese-job-intelligence"
+version = "1.0.0"
+description = "Leakage-safe Vietnamese job classification, hybrid retrieval, re-ranking, and grounded career insights"
+requires-python = ">=3.11,<3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 180
+exclude = ["notebooks", ".venv", "outputs", "data/raw", "data/processed"]
+
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82"]

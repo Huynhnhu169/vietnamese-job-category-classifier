@@ -19,3 +19,7 @@ venv/
 wandb/
 runs/
 checkpoints/
+.cache/
+huggingface_cache/
+*.partial
+clean_checkout/
