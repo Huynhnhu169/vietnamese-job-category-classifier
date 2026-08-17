@@ -1,0 +1,22 @@
+{
+  "artifact_type": "live_provider_rag_evaluation",
+  "status": "not_run_missing_provider_authorization",
+  "case_count": 20,
+  "evaluation_set_hash": "3920864dc3fcd97b8337e3acc860d42d7c81d27c82b35241969185519cd74ae2",
+  "config_hash": "713a95b6493b8aeb7201bdab6703e27d1b087a049706adfeb52be816378349f8",
+  "git_commit": "7378a03ed7150e4c368819ae1c2727ead2ee1962",
+  "provider": "openai_compatible",
+  "model": "not_configured",
+  "missing_environment_variables": [
+    "RAG_API_BASE",
+    "RAG_API_KEY",
+    "RAG_MODEL"
+  ],
+  "timestamp_utc": "2026-08-17T10:15:18.129366+00:00",
+  "runtime": {
+    "python": "3.11.7",
+    "platform": "Windows"
+  },
+  "metrics": null,
+  "cases": []
+}

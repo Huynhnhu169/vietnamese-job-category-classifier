@@ -1,0 +1,10 @@
+{
+  "artifact_type": "public_observed_metrics",
+  "source_reports": ["reports/results.md", "reports/phase4_retrieval_results.md", "reports/phase5_reranking_results.md"],
+  "rows": [
+    {"Component":"Calibrated LinearSVC","Primary metric":"Macro F1","Value":0.5039,"Scope":"Fixed test, 7,623 rows"},
+    {"Component":"PhoBERT-base","Primary metric":"Macro F1","Value":0.5661,"Scope":"Externally audited fixed test, 7,623 rows"},
+    {"Component":"Hybrid RRF","Primary metric":"NDCG@10","Value":0.5316,"Scope":"12 reviewed pooled queries"},
+    {"Component":"Hybrid + re-rank","Primary metric":"NDCG@10","Value":0.5462,"Scope":"12 reviewed pooled queries"}
+  ]
+}

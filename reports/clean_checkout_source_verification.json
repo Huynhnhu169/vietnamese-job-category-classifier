@@ -1,0 +1,61 @@
+{
+  "artifact_type": "clean_checkout_verification",
+  "status": "pass",
+  "source_fingerprint": "8d20394b0fcf766f25e90c7784c83e8ba6e5b9b492e8c51309e282284c8cc6ed",
+  "candidate_file_count": 124,
+  "timestamp_utc": "2026-08-17T10:15:37.948335+00:00",
+  "environment": {
+    "python": "3.11.7",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "dependency_install_performed": false
+  },
+  "commands": [
+    {
+      "command": "D:\\FPT\\SU24\\ADY202m\\vietnamese-job-category-classifier\\.venv\\Scripts\\python.exe -m scripts.demo_preflight",
+      "exit_code": 0,
+      "status": "pass",
+      "started_utc": "2026-08-17T10:15:28.320664+00:00",
+      "stdout_sha256": "9108af90cfb36c1b1973673c48ab8178c2abf5cb49e9c6fe35dd51eaa46639c2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": "D:\\FPT\\SU24\\ADY202m\\vietnamese-job-category-classifier\\.venv\\Scripts\\python.exe -m ruff check src tests scripts streamlit_app.py",
+      "exit_code": 0,
+      "status": "pass",
+      "started_utc": "2026-08-17T10:15:28.468074+00:00",
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": "D:\\FPT\\SU24\\ADY202m\\vietnamese-job-category-classifier\\.venv\\Scripts\\python.exe -m compileall -q src tests scripts streamlit_app.py",
+      "exit_code": 0,
+      "status": "pass",
+      "started_utc": "2026-08-17T10:15:28.703361+00:00",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": "D:\\FPT\\SU24\\ADY202m\\vietnamese-job-category-classifier\\.venv\\Scripts\\python.exe -m pytest -q",
+      "exit_code": 0,
+      "status": "pass",
+      "started_utc": "2026-08-17T10:15:29.018204+00:00",
+      "stdout_sha256": "062747bafb45e18b6fa1e7e7653dcfcb862f2167377857e17a2ca5162326ba6d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": "D:\\FPT\\SU24\\ADY202m\\vietnamese-job-category-classifier\\.venv\\Scripts\\python.exe -m scripts.audit_public_repo --scan-directory .",
+      "exit_code": 0,
+      "status": "pass",
+      "started_utc": "2026-08-17T10:15:37.451514+00:00",
+      "stdout_sha256": "c896339432f5f6b9d30533b230b0563f2a0dee8ff01186d00789003a541f5550",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "excluded": [
+    "ignored files",
+    "raw data",
+    "outputs",
+    ".env",
+    "model/index caches"
+  ]
+}

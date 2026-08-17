@@ -1,0 +1,77 @@
+{
+  "artifact_type": "clean_checkout_verification",
+  "status": "pass",
+  "source_fingerprint": "ca0274f800578324823d97266b6fb539c704b4daa41a236abd3f8e222f2b16ba",
+  "candidate_file_count": 124,
+  "timestamp_utc": "2026-08-17T10:08:10.786550+00:00",
+  "environment": {
+    "python": "3.11.7",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "dependency_install_performed": true
+  },
+  "commands": [
+    {
+      "command": "D:\\FPT\\SU24\\ADY202m\\vietnamese-job-category-classifier\\.venv\\Scripts\\python.exe -m venv .venv-clean",
+      "exit_code": 0,
+      "status": "pass",
+      "started_utc": "2026-08-17T10:03:06.852996+00:00",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "2745e878ad10860c949217017f106fac81ca06fc40606d65e0e988eb56a39dcc"
+    },
+    {
+      "command": "C:\\Users\\HUYNHN~1\\AppData\\Local\\Temp\\vjcc-clean-zuycvzvi\\.venv-clean\\Scripts\\python.exe -m pip install -r requirements-ci.txt",
+      "exit_code": 0,
+      "status": "pass",
+      "started_utc": "2026-08-17T10:03:29.047298+00:00",
+      "stdout_sha256": "53849363cb836a3c062f0fca6d45ab06ef0cc3367acaa4d6b5c7ea2110617c48",
+      "stderr_sha256": "5fd7ac0fcb2a6ef22cd71f11eac0ec46f541ff69b6dcb288ddcc7a952e3238cf"
+    },
+    {
+      "command": "C:\\Users\\HUYNHN~1\\AppData\\Local\\Temp\\vjcc-clean-zuycvzvi\\.venv-clean\\Scripts\\python.exe -m scripts.demo_preflight",
+      "exit_code": 0,
+      "status": "pass",
+      "started_utc": "2026-08-17T10:07:27.688634+00:00",
+      "stdout_sha256": "9108af90cfb36c1b1973673c48ab8178c2abf5cb49e9c6fe35dd51eaa46639c2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": "C:\\Users\\HUYNHN~1\\AppData\\Local\\Temp\\vjcc-clean-zuycvzvi\\.venv-clean\\Scripts\\python.exe -m ruff check src tests scripts streamlit_app.py",
+      "exit_code": 0,
+      "status": "pass",
+      "started_utc": "2026-08-17T10:07:28.044629+00:00",
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": "C:\\Users\\HUYNHN~1\\AppData\\Local\\Temp\\vjcc-clean-zuycvzvi\\.venv-clean\\Scripts\\python.exe -m compileall -q src tests scripts streamlit_app.py",
+      "exit_code": 0,
+      "status": "pass",
+      "started_utc": "2026-08-17T10:07:30.330649+00:00",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": "C:\\Users\\HUYNHN~1\\AppData\\Local\\Temp\\vjcc-clean-zuycvzvi\\.venv-clean\\Scripts\\python.exe -m pytest -q",
+      "exit_code": 0,
+      "status": "pass",
+      "started_utc": "2026-08-17T10:07:30.733677+00:00",
+      "stdout_sha256": "dbb9134c9f3554ff10631542635cdbbe4cfd4e3c3b6a2e1d2e5d7deb259c2dea",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": "C:\\Users\\HUYNHN~1\\AppData\\Local\\Temp\\vjcc-clean-zuycvzvi\\.venv-clean\\Scripts\\python.exe -m scripts.audit_public_repo --scan-directory .",
+      "exit_code": 0,
+      "status": "pass",
+      "started_utc": "2026-08-17T10:08:05.469282+00:00",
+      "stdout_sha256": "c896339432f5f6b9d30533b230b0563f2a0dee8ff01186d00789003a541f5550",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "excluded": [
+    "ignored files",
+    "raw data",
+    "outputs",
+    ".env",
+    "model/index caches"
+  ]
+}

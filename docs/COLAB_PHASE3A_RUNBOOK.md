@@ -4,9 +4,25 @@ No Transformer metrics exist yet. Completing this runbook prepares and runs Phas
 
 ## Before opening Colab
 
+Review the VietJobs dataset card and licence first. The publication identifies the official project at https://github.com/VinNLP/VietJobs, and the byte-identical CSV used by this project is pinned to Hugging Face revision `ea140511b77935704e93d21c2973b72f46d48902`.
+
+### Hybrid local + Colab workflow
+
+On local Windows, download and verify the exact CSV:
+
+```powershell
+.\.venv\Scripts\python scripts/download_vietjobs.py --accept-license
+.\.venv\Scripts\python scripts/phase3_preflight.py --report outputs/phase3/utf8_preflight_verification.json
+.\.venv\Scripts\python -m pytest -q
+```
+
+The downloader is atomic, refuses unexpected overwrites, pins the source revision, and requires SHA-256 `85862b...`. Preflight rebuilds canonical hashes, attaches the fixed manifest, and does not import/download a Transformer model.
+
+Upload the verified CSV and fixed manifest to Drive, then use Colab for smoke and official GPU training. Alternatively, the notebook's download cell fetches the same pinned Hugging Face revision directly on Colab.
+
 Upload these exact local files to `MyDrive/vietjobs-transformer/input/`:
 
-1. `data/raw/VietJobs/VietJobs.csv` as `VietJobs.csv`.
+1. `data/raw/VietJobs/VietJobs.csv` as `VietJobs.csv` (unless using the notebook downloader cell).
 2. `data/processed/split_manifest.csv` as `split_manifest.csv`.
 
 Expected SHA-256:
@@ -26,8 +42,12 @@ Open `notebooks/03_colab_transformer_training.ipynb`, select **Runtime → Chang
 4. Dependency install:
 
    ```bash
+   python -m pip uninstall -y torchvision
    python -m pip install --disable-pip-version-check -r requirements-colab.txt
+   USE_TF=0 USE_FLAX=0 python -c "import torch, transformers; from transformers import Trainer; print(torch.__version__, transformers.__version__)"
    ```
+
+   This is a text-only pipeline. Colab's preinstalled `torchvision` is removed to avoid a binary/operator mismatch with the pinned PyTorch build. Restart the Colab session once after this cell, then rerun from the first cell.
 
 5. Dataset/manifest copy: copies the two uploaded input files into the ignored local paths.
 6. Validation: checks both fingerprints, reconstructs canonical hashes, attaches the fixed manifest, and asserts zero overlap.
